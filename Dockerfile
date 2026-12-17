@@ -5,6 +5,7 @@ WORKDIR /build
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+ENV PYTHONPATH=/install/lib/python3.12/site-packages
 
 COPY train.py .
 COPY app ./app
