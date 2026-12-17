@@ -9,7 +9,7 @@ ENV PYTHONPATH=/install/lib/python3.12/site-packages
 
 COPY train.py .
 COPY app ./app
-ARG MODEL=random-forest
+ARG MODEL=gradient-boosting
 RUN python train.py --model $MODEL
 
 # Stage 2: small runtime image, non-root user
