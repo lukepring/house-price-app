@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House Price Estimator</title>
+<style>
+body { font-family: sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+label { display: block; margin: 12px 0 4px; }
+input { width: 100%; padding: 8px; box-sizing: border-box; }
+button { margin-top: 16px; padding: 10px 20px; cursor: pointer; }
+#result { margin-top: 20px; font-size: 1.3em; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>House Price Estimator</h1>
+<p>Default values are for Berkeley, CA. Change them and click Estimate Value.</p>
+<form id="form">
+<label>Median income (tens of thousands of dollars)
+<input name="med_inc" type="number" step="any" value="6.5"></label>
+<label>House age (years)
+<input name="house_age" type="number" step="any" value="30"></label>
+<label>Average rooms
+<input name="ave_rooms" type="number" step="any" value="5.5"></label>
+<label>Average bedrooms
+<input name="ave_bedrms" type="number" step="any" value="1.1"></label>
+<label>Population
+<input name="population" type="number" step="any" value="1200"></label>
+<label>Average occupants
+<input name="ave_occup" type="number" step="any" value="2.5"></label>
+<label>Latitude
+<input name="latitude" type="number" step="any" value="37.87"></label>
+<label>Longitude
+<input name="longitude" type="number" step="any" value="-122.27"></label>
+<button type="submit">Estimate Value</button>
+</form>
+<p id="result"></p>
+<script>
+document.getElementById("form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var data = {};
+  new FormData(e.target).forEach(function (value, key) {
+    data[key] = parseFloat(value);
+  });
+  var res = await fetch("/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  var out = document.getElementById("result");
+  if (res.ok) {
+    var body = await res.json();
+    out.textContent = "Predicted price: $" + body.predicted_price.toLocaleString();
+  } else {
+    out.textContent = "Error " + res.status + ": check the values are valid.";
+  }
+});
+</script>
+</body>
+</html>
